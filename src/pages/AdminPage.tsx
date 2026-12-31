@@ -38,6 +38,7 @@ export function AdminPage() {
   });
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
+  const [memberFilter, setMemberFilter] = useState<'all' | UserStatus>('all');
 
   // New Quote form
   const [qText, setQText] = useState('');
@@ -104,7 +105,7 @@ export function AdminPage() {
     ]);
     setUsers(updatedUsers);
     setAllowlistText(updatedAllowlist.emails.join('\n'));
-    flash(`Blocked ${member.email}.`);
+    flash(`Rejected ${member.email}.`);
   };
 
   const handleSaveAllowlist = async () => {
@@ -202,6 +203,10 @@ export function AdminPage() {
     (u) => u.lastActiveAt && new Date(u.lastActiveAt) >= weekAgo
   ).length;
   const pendingRequests = users.filter((u) => u.status === 'pending').length;
+  const approvedCount = users.filter((u) => u.status === 'approved').length;
+  const rejectedCount = users.filter((u) => u.status === 'rejected').length;
+  const filteredUsers =
+    memberFilter === 'all' ? users : users.filter((u) => u.status === memberFilter);
   const activeQuotesCount = quotes.filter((q) => q.active).length;
 
   const sidebarItems: Array<{ key: AdminTab; label: string; icon: typeof LayoutDashboard }> = [
@@ -322,7 +327,7 @@ export function AdminPage() {
                             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-subtle bg-canvas hover:bg-surface-hover text-xs font-medium text-danger"
                           >
                             <X className="w-3.5 h-3.5" />
-                            <span>Reject / Block</span>
+                            <span>Reject</span>
                           </button>
                         </div>
                       </div>
@@ -352,7 +357,32 @@ export function AdminPage() {
             </section>
 
             <section className="rounded-2xl border border-subtle bg-surface p-5 space-y-3 overflow-x-auto">
-              <h2 className="text-sm font-semibold text-primary">Member Metadata</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-sm font-semibold text-primary">Member Metadata</h2>
+                <div className="inline-flex rounded-xl border border-subtle bg-canvas p-1 gap-1">
+                  {(
+                    [
+                      { key: 'all', label: `All (${users.length})` },
+                      { key: 'pending', label: `Pending (${pendingRequests})` },
+                      { key: 'approved', label: `Approved (${approvedCount})` },
+                      { key: 'rejected', label: `Rejected (${rejectedCount})` },
+                    ] as const
+                  ).map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setMemberFilter(item.key)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+                        memberFilter === item.key
+                          ? 'bg-surface text-primary border border-subtle'
+                          : 'text-secondary hover:text-primary'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-subtle text-secondary">
@@ -363,7 +393,7 @@ export function AdminPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-subtle">
-                  {users.map((u) => (
+                  {filteredUsers.map((u) => (
                     <tr key={u.uid}>
                       <td className="py-2.5 pr-3 font-medium text-primary">{u.name}</td>
                       <td className="py-2.5 pr-3 text-secondary">{u.email}</td>
@@ -377,8 +407,8 @@ export function AdminPage() {
                           className="px-2 py-1 rounded-lg border border-subtle bg-canvas text-xs text-primary"
                         >
                           <option value="pending">pending</option>
-                          <option value="active">active</option>
-                          <option value="blocked">blocked</option>
+                          <option value="approved">approved</option>
+                          <option value="rejected">rejected</option>
                         </select>
                       </td>
                     </tr>

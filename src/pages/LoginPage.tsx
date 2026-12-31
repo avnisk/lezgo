@@ -1,11 +1,63 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
-import { AlertCircle, Lock, LogOut, MailCheck, Shield } from 'lucide-react';
+import { AlertCircle, Lock, LogOut, MailCheck, RefreshCw, Shield } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { isSupabaseConfigured } from '../lib/supabase';
 
 const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
+const COOLDOWN_SECONDS = 60;
+
+interface AuthErrorResult {
+  message: string;
+  needsConfirmation: boolean;
+}
+
+function formatAuthError(err: unknown): AuthErrorResult {
+  const anyErr = err as { code?: string; status?: number; message?: string } | null;
+  const code = (anyErr?.code ?? '').toLowerCase();
+  const msg = (anyErr?.message ?? '').toLowerCase();
+  const status = anyErr?.status;
+
+  if (
+    code === 'over_email_send_rate_limit' ||
+    status === 429 ||
+    msg.includes('rate limit') ||
+    msg.includes('too many requests')
+  ) {
+    return {
+      message: 'Too many email requests. Please wait a minute before trying again.',
+      needsConfirmation: false,
+    };
+  }
+
+  if (code === 'email_not_confirmed' || msg.includes('email not confirmed')) {
+    return {
+      message:
+        'Please confirm your email first using the link we sent you (check spam too).',
+      needsConfirmation: true,
+    };
+  }
+
+  if (
+    msg.includes('smtp') ||
+    msg.includes('error sending') ||
+    code === 'unexpected_failure' ||
+    status === 500 ||
+    status === 503
+  ) {
+    return {
+      message:
+        'Could not send email right now. Please wait a moment and try again, or contact the admin.',
+      needsConfirmation: false,
+    };
+  }
+
+  return {
+    message: err instanceof Error ? err.message : 'Authentication failed.',
+    needsConfirmation: false,
+  };
+}
 
 export function LoginPage() {
   const {
@@ -17,6 +69,7 @@ export function LoginPage() {
     signInWithEmail,
     signUpWithEmail,
     signInWithMagicLink,
+    resendConfirmationEmail,
     signOut,
   } = useAuth();
   const [mode, setMode] = useState<'signin' | 'signup' | 'magic'>('signin');
@@ -24,10 +77,20 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [magicLinkSent, setMagicLinkSent] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
+  const [showResendConfirm, setShowResendConfirm] = useState(false);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
   const [captchaToken, setCaptchaToken] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const turnstileRef = useRef<TurnstileInstance | null>(null);
+
+  useEffect(() => {
+    if (cooldownSeconds <= 0) return;
+    const id = window.setInterval(() => {
+      setCooldownSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [cooldownSeconds]);
 
   const resetCaptcha = () => {
     setCaptchaToken('');
@@ -45,20 +108,50 @@ export function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === 'magic' && cooldownSeconds > 0) return;
+
     setError('');
-    setMagicLinkSent(false);
+    setSuccessMsg('');
+    setShowResendConfirm(false);
     setSubmitting(true);
     try {
       if (mode === 'signin') {
         await signInWithEmail(email, password, captchaToken || undefined);
       } else if (mode === 'signup') {
         await signUpWithEmail(name, email, password, captchaToken || undefined);
+        setSuccessMsg(
+          'Check your email (and spam folder) for a confirmation link. Once confirmed, your account will await admin approval.'
+        );
       } else {
         await signInWithMagicLink(email, captchaToken || undefined);
-        setMagicLinkSent(true);
+        setSuccessMsg('Magic link sent! Check your email (and spam folder) to sign in.');
+        setCooldownSeconds(COOLDOWN_SECONDS);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Authentication failed.');
+      const parsed = formatAuthError(err);
+      setError(parsed.message);
+      setShowResendConfirm(parsed.needsConfirmation);
+    } finally {
+      resetCaptcha();
+      setSubmitting(false);
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    if (!email.trim() || cooldownSeconds > 0) return;
+    setError('');
+    setSuccessMsg('');
+    setSubmitting(true);
+    try {
+      await resendConfirmationEmail(email, captchaToken || undefined);
+      setSuccessMsg(
+        'Check your email (and spam folder) for a confirmation link. Once confirmed, your account will await admin approval.'
+      );
+      setShowResendConfirm(false);
+      setCooldownSeconds(COOLDOWN_SECONDS);
+    } catch (err) {
+      const parsed = formatAuthError(err);
+      setError(parsed.message);
     } finally {
       resetCaptcha();
       setSubmitting(false);
@@ -66,6 +159,7 @@ export function LoginPage() {
   };
 
   const isAdminLogin = viewMode === 'admin';
+  const isMagicCoolingDown = mode === 'magic' && cooldownSeconds > 0;
 
   return (
     <div className="min-h-screen bg-canvas flex items-center justify-center px-4 py-10">
@@ -149,15 +243,34 @@ export function LoginPage() {
         )}
 
         {error && (
-          <div className="rounded-xl border border-danger/40 bg-canvas p-3 text-xs text-danger">
-            {error}
+          <div className="rounded-xl border border-danger/40 bg-canvas p-3 text-xs text-danger space-y-2">
+            <p>{error}</p>
+            {showResendConfirm && (
+              <button
+                type="button"
+                disabled={
+                  submitting ||
+                  cooldownSeconds > 0 ||
+                  (Boolean(turnstileSiteKey) && !captchaToken)
+                }
+                onClick={() => void handleResendConfirmation()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-subtle bg-surface hover:bg-surface-hover text-primary font-medium disabled:opacity-50"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>
+                  {cooldownSeconds > 0
+                    ? `Resend in ${cooldownSeconds}s`
+                    : 'Resend confirmation email'}
+                </span>
+              </button>
+            )}
           </div>
         )}
 
-        {magicLinkSent && (
-          <div className="rounded-xl border border-success/40 bg-accent-soft p-3 text-xs text-primary flex items-center gap-2">
-            <MailCheck className="w-4 h-4 text-success shrink-0" />
-            <span>Check your email for your sign-in link.</span>
+        {successMsg && (
+          <div className="rounded-xl border border-success/40 bg-accent-soft p-3 text-xs text-primary flex items-start gap-2">
+            <MailCheck className="w-4 h-4 text-success shrink-0 mt-0.5" />
+            <span>{successMsg}</span>
           </div>
         )}
 
@@ -175,7 +288,8 @@ export function LoginPage() {
               onClick={() => {
                 setMode(item.key);
                 setError('');
-                setMagicLinkSent(false);
+                setSuccessMsg('');
+                setShowResendConfirm(false);
               }}
               className={`py-1.5 rounded-lg text-xs font-medium transition-colors ${
                 mode === item.key
@@ -247,6 +361,7 @@ export function LoginPage() {
             disabled={
               !isSupabaseConfigured ||
               submitting ||
+              isMagicCoolingDown ||
               (Boolean(turnstileSiteKey) && !captchaToken)
             }
             className="w-full py-2.5 rounded-xl bg-accent text-white text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
@@ -256,7 +371,9 @@ export function LoginPage() {
               : mode === 'signin'
               ? 'Sign In'
               : mode === 'magic'
-              ? 'Send Magic Link'
+              ? cooldownSeconds > 0
+                ? `Resend in ${cooldownSeconds}s`
+                : 'Send Magic Link'
               : 'Create Account'}
           </button>
         </form>
@@ -268,7 +385,8 @@ export function LoginPage() {
               onClick={() => {
                 setViewMode('admin');
                 setError('');
-                setMagicLinkSent(false);
+                setSuccessMsg('');
+                setShowResendConfirm(false);
               }}
               className="inline-flex items-center gap-1.5 text-xs text-secondary hover:text-primary transition-colors"
             >

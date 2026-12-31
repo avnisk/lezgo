@@ -497,7 +497,7 @@ export const supabaseAdapter: DataAdapter = {
     }
     const { error: profileErr } = await client
       .from('profiles')
-      .update({ status: 'active' })
+      .update({ status: 'approved' })
       .eq('id', uid);
     if (profileErr) throw profileErr;
   },
@@ -514,7 +514,7 @@ export const supabaseAdapter: DataAdapter = {
     }
     const { error: profileErr } = await client
       .from('profiles')
-      .update({ status: 'blocked' })
+      .update({ status: 'rejected' })
       .eq('id', uid);
     if (profileErr) throw profileErr;
   },

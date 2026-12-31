@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export function ProtectedRoute() {
-  const { user, profile, isAdmin, isAllowlisted, viewMode, loading } = useAuth();
+  const { user, profile, isAdmin, viewMode, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -27,11 +27,7 @@ export function ProtectedRoute() {
     return <Outlet />;
   }
 
-  if (profile?.status === 'blocked') {
-    return <Navigate to="/pending" replace />;
-  }
-
-  if (!isAdmin && !isAllowlisted && profile?.status !== 'active') {
+  if (!isAdmin && profile?.status !== 'approved') {
     return <Navigate to="/pending" replace />;
   }
 

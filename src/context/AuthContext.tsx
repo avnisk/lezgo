@@ -46,6 +46,7 @@ interface AuthContextValue {
     captchaToken?: string
   ) => Promise<void>;
   signInWithMagicLink: (email: string, captchaToken?: string) => Promise<void>;
+  resendConfirmationEmail: (email: string, captchaToken?: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshAuthState: () => Promise<void>;
 }
@@ -211,6 +212,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   };
 
+  const resendConfirmationEmail = async (email: string, captchaToken?: string) => {
+    if (!supabase) {
+      throw new Error('Supabase Auth is not configured.');
+    }
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim(),
+      options: {
+        emailRedirectTo: window.location.origin,
+        ...(captchaToken ? { captchaToken } : {}),
+      },
+    });
+    if (error) throw error;
+  };
+
   const signOut = async () => {
     try {
       sessionStorage.removeItem(VIEW_MODE_KEY);
@@ -243,6 +259,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signInWithEmail,
         signUpWithEmail,
         signInWithMagicLink,
+        resendConfirmationEmail,
         signOut,
         refreshAuthState,
       }}

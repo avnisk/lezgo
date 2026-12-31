@@ -1,6 +1,6 @@
 export type ThemeMode = 'light-minimal' | 'dark-focus';
 
-export type UserStatus = 'pending' | 'active' | 'blocked';
+export type UserStatus = 'pending' | 'approved' | 'rejected';
 
 export type UserRole = 'member' | 'admin';
 

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2027 Tracker</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('tracker_theme');
+          var theme = saved === 'dark-focus' || saved === 'light-minimal' ? saved : 'light-minimal';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light-minimal');
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-canvas text-primary antialiased selection:bg-accent-soft selection:text-accent">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme='light-minimal'] {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --border-subtle: #e2e8f0;
+  --accent-primary: #4f46e5;
+  --accent-soft: #eef2ff;
+  --status-success: #0d9488;
+  --status-warning: #d97706;
+  --status-danger: #dc2626;
+  --chart-1: #4f46e5;
+  --chart-2: #0d9488;
+  --chart-3: #f59e0b;
+  --chart-4: #ec4899;
+}
+
+[data-theme='dark-focus'] {
+  --bg-canvas: #0b1120;
+  --bg-surface: #131c31;
+  --bg-surface-hover: #1e293b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --border-subtle: #233044;
+  --accent-primary: #818cf8;
+  --accent-soft: rgba(129, 140, 248, 0.14);
+  --status-success: #2dd4bf;
+  --status-warning: #fbbf24;
+  --status-danger: #f87171;
+  --chart-1: #818cf8;
+  --chart-2: #2dd4bf;
+  --chart-3: #fbbf24;
+  --chart-4: #f472b6;
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+}

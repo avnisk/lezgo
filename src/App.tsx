@@ -10,6 +10,7 @@ import { ForbiddenPage } from './pages/ForbiddenPage';
 import { GoalsPage } from './pages/GoalsPage';
 import { LoginPage } from './pages/LoginPage';
 import { PendingApprovalPage } from './pages/PendingApprovalPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { TodayPage } from './pages/TodayPage';
 
 const AdminPage = lazy(() =>
@@ -23,6 +24,7 @@ export function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/pending" element={<PendingApprovalPage />} />
             <Route path="/403" element={<ForbiddenPage />} />
 

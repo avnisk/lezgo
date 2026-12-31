@@ -63,6 +63,7 @@ export function LoginPage() {
   const {
     user,
     isAdmin,
+    isRecovery,
     viewMode,
     setViewMode,
     loading,
@@ -70,9 +71,10 @@ export function LoginPage() {
     signUpWithEmail,
     signInWithMagicLink,
     resendConfirmationEmail,
+    sendPasswordReset,
     signOut,
   } = useAuth();
-  const [mode, setMode] = useState<'signin' | 'signup' | 'magic'>('signin');
+  const [mode, setMode] = useState<'signin' | 'signup' | 'magic' | 'forgot'>('signin');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -97,6 +99,10 @@ export function LoginPage() {
     turnstileRef.current?.reset();
   };
 
+  if (isRecovery) {
+    return <Navigate to="/reset-password" replace />;
+  }
+
   if (user && !loading) {
     if (viewMode === 'member') {
       return <Navigate to="/" replace />;
@@ -108,7 +114,7 @@ export function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (mode === 'magic' && cooldownSeconds > 0) return;
+    if ((mode === 'magic' || mode === 'forgot') && cooldownSeconds > 0) return;
 
     setError('');
     setSuccessMsg('');
@@ -122,9 +128,13 @@ export function LoginPage() {
         setSuccessMsg(
           'Check your email (and spam folder) for a confirmation link. Once confirmed, your account will await admin approval.'
         );
-      } else {
+      } else if (mode === 'magic') {
         await signInWithMagicLink(email, captchaToken || undefined);
         setSuccessMsg('Magic link sent! Check your email (and spam folder) to sign in.');
+        setCooldownSeconds(COOLDOWN_SECONDS);
+      } else {
+        await sendPasswordReset(email, captchaToken || undefined);
+        setSuccessMsg('Password reset link sent! Check your email (and spam folder).');
         setCooldownSeconds(COOLDOWN_SECONDS);
       }
     } catch (err) {
@@ -159,7 +169,7 @@ export function LoginPage() {
   };
 
   const isAdminLogin = viewMode === 'admin';
-  const isMagicCoolingDown = mode === 'magic' && cooldownSeconds > 0;
+  const isEmailCoolingDown = (mode === 'magic' || mode === 'forgot') && cooldownSeconds > 0;
 
   return (
     <div className="min-h-screen bg-canvas flex items-center justify-center px-4 py-10">
@@ -329,9 +339,25 @@ export function LoginPage() {
             />
           </div>
 
-          {mode !== 'magic' && (
+          {mode !== 'magic' && mode !== 'forgot' && (
             <div>
-              <label className="block text-xs font-medium text-secondary mb-1">Password</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-medium text-secondary">Password</label>
+                {mode === 'signin' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('forgot');
+                      setError('');
+                      setSuccessMsg('');
+                      setShowResendConfirm(false);
+                    }}
+                    className="text-[11px] text-accent hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
               <input
                 type="password"
                 required
@@ -361,7 +387,7 @@ export function LoginPage() {
             disabled={
               !isSupabaseConfigured ||
               submitting ||
-              isMagicCoolingDown ||
+              isEmailCoolingDown ||
               (Boolean(turnstileSiteKey) && !captchaToken)
             }
             className="w-full py-2.5 rounded-xl bg-accent text-white text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
@@ -374,8 +400,28 @@ export function LoginPage() {
               ? cooldownSeconds > 0
                 ? `Resend in ${cooldownSeconds}s`
                 : 'Send Magic Link'
+              : mode === 'forgot'
+              ? cooldownSeconds > 0
+                ? `Resend in ${cooldownSeconds}s`
+                : 'Send reset link'
               : 'Create Account'}
           </button>
+
+          {mode === 'forgot' && (
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signin');
+                  setError('');
+                  setSuccessMsg('');
+                }}
+                className="text-xs text-secondary hover:text-primary underline"
+              >
+                Back to Sign In
+              </button>
+            </div>
+          )}
         </form>
 
         {!isAdminLogin && (

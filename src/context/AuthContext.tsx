@@ -34,6 +34,8 @@ interface AuthContextValue {
   profile: UserProfile | null;
   isAdmin: boolean;
   isAllowlisted: boolean;
+  isRecovery: boolean;
+  clearRecovery: () => void;
   viewMode: AppViewMode;
   setViewMode: (mode: AppViewMode) => void;
   loading: boolean;
@@ -47,6 +49,8 @@ interface AuthContextValue {
   ) => Promise<void>;
   signInWithMagicLink: (email: string, captchaToken?: string) => Promise<void>;
   resendConfirmationEmail: (email: string, captchaToken?: string) => Promise<void>;
+  sendPasswordReset: (email: string, captchaToken?: string) => Promise<void>;
+  updatePassword: (newPassword: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshAuthState: () => Promise<void>;
 }
@@ -70,8 +74,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isAllowlisted, setIsAllowlisted] = useState(false);
+  const [isRecovery, setIsRecovery] = useState(false);
   const [viewMode, setViewModeState] = useState<AppViewMode>(readViewMode);
   const [loading, setLoading] = useState(true);
+
+  const clearRecovery = useCallback(() => setIsRecovery(false), []);
 
   const setViewMode = useCallback((mode: AppViewMode) => {
     setViewModeState(mode);
@@ -141,7 +148,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsRecovery(true);
+      }
       void syncUser(session?.user ?? null);
     });
 
@@ -227,6 +237,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   };
 
+  const sendPasswordReset = async (email: string, captchaToken?: string) => {
+    if (!supabase) {
+      throw new Error('Supabase Auth is not configured.');
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+      ...(captchaToken ? { captchaToken } : {}),
+    });
+    if (error) throw error;
+  };
+
+  const updatePassword = async (newPassword: string) => {
+    if (!supabase) {
+      throw new Error('Supabase Auth is not configured.');
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+  };
+
   const signOut = async () => {
     try {
       sessionStorage.removeItem(VIEW_MODE_KEY);
@@ -252,6 +281,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         profile,
         isAdmin,
         isAllowlisted,
+        isRecovery,
+        clearRecovery,
         viewMode,
         setViewMode,
         loading,
@@ -260,6 +291,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signUpWithEmail,
         signInWithMagicLink,
         resendConfirmationEmail,
+        sendPasswordReset,
+        updatePassword,
         signOut,
         refreshAuthState,
       }}

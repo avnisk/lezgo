@@ -38,9 +38,14 @@ interface AuthContextValue {
   setViewMode: (mode: AppViewMode) => void;
   loading: boolean;
   signInWithGoogle: () => Promise<void>;
-  signInWithEmail: (email: string, password: string) => Promise<void>;
-  signUpWithEmail: (name: string, email: string, password: string) => Promise<void>;
-  signInWithMagicLink: (email: string) => Promise<void>;
+  signInWithEmail: (email: string, password: string, captchaToken?: string) => Promise<void>;
+  signUpWithEmail: (
+    name: string,
+    email: string,
+    password: string,
+    captchaToken?: string
+  ) => Promise<void>;
+  signInWithMagicLink: (email: string, captchaToken?: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshAuthState: () => Promise<void>;
 }
@@ -157,15 +162,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   };
 
-  const signInWithEmail = async (email: string, password: string) => {
+  const signInWithEmail = async (email: string, password: string, captchaToken?: string) => {
     if (!supabase) {
       throw new Error('Supabase Auth is not configured.');
     }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+      options: captchaToken ? { captchaToken } : undefined,
+    });
     if (error) throw error;
   };
 
-  const signUpWithEmail = async (name: string, email: string, password: string) => {
+  const signUpWithEmail = async (
+    name: string,
+    email: string,
+    password: string,
+    captchaToken?: string
+  ) => {
     if (!supabase) {
       throw new Error('Supabase Auth is not configured.');
     }
@@ -177,12 +191,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           full_name: name.trim(),
         },
         emailRedirectTo: window.location.origin,
+        ...(captchaToken ? { captchaToken } : {}),
       },
     });
     if (error) throw error;
   };
 
-  const signInWithMagicLink = async (email: string) => {
+  const signInWithMagicLink = async (email: string, captchaToken?: string) => {
     if (!supabase) {
       throw new Error('Supabase Auth is not configured.');
     }
@@ -190,6 +205,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: email.trim(),
       options: {
         emailRedirectTo: window.location.origin,
+        ...(captchaToken ? { captchaToken } : {}),
       },
     });
     if (error) throw error;

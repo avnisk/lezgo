@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { AlertCircle, Lock, LogOut, MailCheck, Shield } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { isSupabaseConfigured } from '../lib/supabase';
+
+const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
 
 export function LoginPage() {
   const {
@@ -22,7 +25,14 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [magicLinkSent, setMagicLinkSent] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const turnstileRef = useRef<TurnstileInstance | null>(null);
+
+  const resetCaptcha = () => {
+    setCaptchaToken('');
+    turnstileRef.current?.reset();
+  };
 
   if (user && !loading) {
     if (viewMode === 'member') {
@@ -40,16 +50,17 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       if (mode === 'signin') {
-        await signInWithEmail(email, password);
+        await signInWithEmail(email, password, captchaToken || undefined);
       } else if (mode === 'signup') {
-        await signUpWithEmail(name, email, password);
+        await signUpWithEmail(name, email, password, captchaToken || undefined);
       } else {
-        await signInWithMagicLink(email);
+        await signInWithMagicLink(email, captchaToken || undefined);
         setMagicLinkSent(true);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.');
     } finally {
+      resetCaptcha();
       setSubmitting(false);
     }
   };
@@ -219,9 +230,25 @@ export function LoginPage() {
             </div>
           )}
 
+          {turnstileSiteKey && (
+            <div className="flex justify-center pt-1">
+              <Turnstile
+                ref={turnstileRef}
+                siteKey={turnstileSiteKey}
+                onSuccess={(token) => setCaptchaToken(token)}
+                onExpire={() => setCaptchaToken('')}
+                onError={() => setCaptchaToken('')}
+              />
+            </div>
+          )}
+
           <button
             type="submit"
-            disabled={!isSupabaseConfigured || submitting}
+            disabled={
+              !isSupabaseConfigured ||
+              submitting ||
+              (Boolean(turnstileSiteKey) && !captchaToken)
+            }
             className="w-full py-2.5 rounded-xl bg-accent text-white text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
           >
             {submitting

@@ -1,25 +1,50 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import {
   BarChart3,
+  Check,
   CheckSquare,
   LogOut,
   Moon,
+  Palette,
   Shield,
   Sun,
   Target,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme, type VisualTheme } from '../context/ThemeContext';
 import { dataAdapter } from '../services/dataAdapter';
+
+const THEME_OPTIONS: Array<{
+  id: VisualTheme;
+  label: string;
+  swatchPrimary: string;
+  swatchSecondary: string;
+}> = [
+  { id: 'simple', label: 'Simple', swatchPrimary: '#4f46e5', swatchSecondary: '#0d9488' },
+  { id: 'starry', label: 'Starry', swatchPrimary: '#a78bfa', swatchSecondary: '#fbbf24' },
+  { id: 'spiderman', label: 'Spider-Man', swatchPrimary: '#e23636', swatchSecondary: '#1d4ed8' },
+];
 
 export function Layout() {
   const { user, profile, isAdmin, viewMode, signOut } = useAuth();
   const isAdminSession = viewMode === 'admin' && isAdmin;
-  const { theme, toggleTheme } = useTheme();
+  const { mode, toggleMode, visualTheme, setVisualTheme } = useTheme();
   const [announcement, setAnnouncement] = useState<string>('');
   const [dismissed, setDismissed] = useState(false);
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const themeMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+        setThemeMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -102,21 +127,76 @@ export function Layout() {
           </div>
 
           <div className="flex items-center gap-2">
+            <div className="relative" ref={themeMenuRef}>
+              <button
+                type="button"
+                onClick={() => setThemeMenuOpen((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-subtle bg-canvas hover:bg-surface-hover text-xs font-medium text-secondary hover:text-primary transition-colors"
+                title="Choose visual theme"
+              >
+                <Palette className="w-3.5 h-3.5 text-accent" />
+                <span className="hidden md:inline capitalize">
+                  {THEME_OPTIONS.find((t) => t.id === visualTheme)?.label ?? 'Theme'}
+                </span>
+              </button>
+
+              {themeMenuOpen && (
+                <div className="absolute right-0 mt-2 w-44 rounded-xl border border-subtle bg-surface shadow-lg p-1.5 z-50 space-y-0.5">
+                  <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-secondary">
+                    Theme
+                  </div>
+                  {THEME_OPTIONS.map((opt) => {
+                    const active = visualTheme === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setVisualTheme(opt.id);
+                          setThemeMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
+                          active
+                            ? 'bg-accent-soft text-accent font-semibold'
+                            : 'text-primary hover:bg-surface-hover'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="inline-flex -space-x-1">
+                            <span
+                              className="w-3 h-3 rounded-full border border-subtle"
+                              style={{ backgroundColor: opt.swatchPrimary }}
+                            />
+                            <span
+                              className="w-3 h-3 rounded-full border border-subtle"
+                              style={{ backgroundColor: opt.swatchSecondary }}
+                            />
+                          </span>
+                          <span>{opt.label}</span>
+                        </span>
+                        {active && <Check className="w-3.5 h-3.5" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
-              onClick={toggleTheme}
+              onClick={toggleMode}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-subtle bg-canvas hover:bg-surface-hover text-xs font-medium text-secondary hover:text-primary transition-colors"
-              title={`Switch to ${theme === 'light-minimal' ? 'dark-focus' : 'light-minimal'} theme`}
+              title={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}
             >
-              {theme === 'light-minimal' ? (
+              {mode === 'light' ? (
                 <>
                   <Sun className="w-3.5 h-3.5 text-warning" />
-                  <span className="hidden md:inline">Light Minimal</span>
+                  <span className="hidden md:inline">Light</span>
                 </>
               ) : (
                 <>
                   <Moon className="w-3.5 h-3.5 text-accent" />
-                  <span className="hidden md:inline">Dark Focus</span>
+                  <span className="hidden md:inline">Dark</span>
                 </>
               )}
             </button>

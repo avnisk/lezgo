@@ -7,11 +7,22 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('tracker_theme');
-          var theme = saved === 'dark-focus' || saved === 'light-minimal' ? saved : 'light-minimal';
+          var savedMode = localStorage.getItem('lezgo_mode');
+          if (!savedMode) {
+            var legacy = localStorage.getItem('tracker_theme');
+            savedMode = legacy === 'dark-focus' ? 'dark' : 'light';
+          }
+          var mode = savedMode === 'dark' || savedMode === 'light' ? savedMode : 'light';
+          var savedTheme = localStorage.getItem('lezgo_theme');
+          var theme =
+            savedTheme === 'simple' || savedTheme === 'starry' || savedTheme === 'spiderman'
+              ? savedTheme
+              : 'simple';
+          document.documentElement.setAttribute('data-mode', mode);
           document.documentElement.setAttribute('data-theme', theme);
         } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light-minimal');
+          document.documentElement.setAttribute('data-mode', 'light');
+          document.documentElement.setAttribute('data-theme', 'simple');
         }
       })();
     </script>

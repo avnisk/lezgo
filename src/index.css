@@ -2,8 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   1. Simple Theme (Default)
+   ========================================================================== */
 :root,
-[data-theme='light-minimal'] {
+[data-theme='simple'][data-mode='light'] {
   --bg-canvas: #f8fafc;
   --bg-surface: #ffffff;
   --bg-surface-hover: #f1f5f9;
@@ -21,7 +24,7 @@
   --chart-4: #ec4899;
 }
 
-[data-theme='dark-focus'] {
+[data-theme='simple'][data-mode='dark'] {
   --bg-canvas: #0b1120;
   --bg-surface: #131c31;
   --bg-surface-hover: #1e293b;
@@ -39,10 +42,144 @@
   --chart-4: #f472b6;
 }
 
+/* ==========================================================================
+   2. Starry Theme
+   ========================================================================== */
+[data-theme='starry'][data-mode='light'] {
+  --bg-canvas: #f3f4fc;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #eaeefa;
+  --text-primary: #17193a;
+  --text-secondary: #5c6288;
+  --border-subtle: #dde2f5;
+  --accent-primary: #5b5bd6;
+  --accent-soft: #ecebfe;
+  --status-success: #0d9488;
+  --status-warning: #d97706;
+  --status-danger: #dc2626;
+  --chart-1: #5b5bd6;
+  --chart-2: #d97706;
+  --chart-3: #7c3aed;
+  --chart-4: #0d9488;
+}
+
+[data-theme='starry'][data-mode='dark'] {
+  --bg-canvas: #070b1a;
+  --bg-surface: #0f162e;
+  --bg-surface-hover: #172144;
+  --text-primary: #f1f5ff;
+  --text-secondary: #9aa8d1;
+  --border-subtle: #1f2b52;
+  --accent-primary: #a78bfa;
+  --accent-soft: rgba(167, 139, 250, 0.16);
+  --status-success: #34d399;
+  --status-warning: #fbbf24;
+  --status-danger: #f87171;
+  --chart-1: #a78bfa;
+  --chart-2: #fbbf24;
+  --chart-3: #60a5fa;
+  --chart-4: #f472b6;
+}
+
+/* ==========================================================================
+   3. Spider-Man Theme
+   ========================================================================== */
+[data-theme='spiderman'][data-mode='light'] {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --border-subtle: #dbe3ef;
+  --accent-primary: #dc2626;
+  --accent-soft: #fee2e2;
+  --status-success: #1d4ed8;
+  --status-warning: #d97706;
+  --status-danger: #b91c1c;
+  --chart-1: #dc2626;
+  --chart-2: #1d4ed8;
+  --chart-3: #0f172a;
+  --chart-4: #f59e0b;
+}
+
+[data-theme='spiderman'][data-mode='dark'] {
+  --bg-canvas: #090d1a;
+  --bg-surface: #11182c;
+  --bg-surface-hover: #19233d;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --border-subtle: #212e4f;
+  --accent-primary: #e23636;
+  --accent-soft: rgba(226, 54, 54, 0.18);
+  --status-success: #3b82f6;
+  --status-warning: #fbbf24;
+  --status-danger: #f87171;
+  --chart-1: #e23636;
+  --chart-2: #3b82f6;
+  --chart-3: #fbbf24;
+  --chart-4: #a855f7;
+}
+
 @layer base {
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    transition: background-color 150ms ease, color 150ms ease;
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+    position: relative;
+    min-height: 100vh;
   }
+
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* ==========================================================================
+   Subtle Non-Distracting Theme Background Layers (pointer-events: none)
+   ========================================================================== */
+@keyframes starryTwinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+[data-theme='starry'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(1.2px 1.2px at 20px 30px, var(--accent-primary), transparent),
+    radial-gradient(1.4px 1.4px at 90px 70px, var(--status-warning), transparent),
+    radial-gradient(1px 1px at 140px 130px, var(--text-secondary), transparent),
+    radial-gradient(1.3px 1.3px at 210px 45px, var(--accent-primary), transparent),
+    radial-gradient(1px 1px at 260px 175px, var(--status-warning), transparent);
+  background-size: 300px 220px;
+  animation: starryTwinkle 6s ease-in-out infinite;
+}
+
+[data-theme='starry'][data-mode='light'] body::before {
+  opacity: 0.28;
+  animation: none;
+}
+
+[data-theme='spiderman'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.055;
+  background-repeat: no-repeat;
+  background-position: top right, bottom left;
+  background-size: 260px 260px, 220px 220px;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23e23636' stroke-width='1.5'%3E%3Cpath d='M200 0L0 200M200 0L70 200M200 0L140 200M200 0L0 130M200 0L0 60'/%3E%3Cpath d='M160 0A40 40 0 0 0 200 40M120 0A80 80 0 0 0 200 80M80 0A120 120 0 0 0 200 120M40 0A160 160 0 0 0 200 160'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%231d4ed8' stroke-width='1.5'%3E%3Cpath d='M0 200L200 0M0 200L130 0M0 200L60 0M0 200L200 70M0 200L200 140'/%3E%3Cpath d='M40 200A40 40 0 0 0 0 160M80 200A80 80 0 0 0 0 120M120 200A120 120 0 0 0 0 80M160 200A160 160 0 0 0 0 40'/%3E%3C/svg%3E");
 }

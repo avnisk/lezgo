@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  Check,
   Download,
   LayoutDashboard,
   Megaphone,
@@ -7,6 +8,7 @@ import {
   Quote,
   Trash2,
   Users,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { dataAdapter } from '../services/dataAdapter';
@@ -81,6 +83,28 @@ export function AdminPage() {
     await dataAdapter.adminUpdateUserStatus(uid, status);
     setUsers((prev) => prev.map((u) => (u.uid === uid ? { ...u, status } : u)));
     flash('Member status updated.');
+  };
+
+  const handleApproveUser = async (member: UserProfile) => {
+    await dataAdapter.adminApproveUser(member.uid, member.email);
+    const [updatedUsers, updatedAllowlist] = await Promise.all([
+      dataAdapter.adminGetAllUsers(),
+      dataAdapter.adminGetAllowlist(),
+    ]);
+    setUsers(updatedUsers);
+    setAllowlistText(updatedAllowlist.emails.join('\n'));
+    flash(`Approved ${member.email}.`);
+  };
+
+  const handleRejectUser = async (member: UserProfile) => {
+    await dataAdapter.adminRejectUser(member.uid, member.email);
+    const [updatedUsers, updatedAllowlist] = await Promise.all([
+      dataAdapter.adminGetAllUsers(),
+      dataAdapter.adminGetAllowlist(),
+    ]);
+    setUsers(updatedUsers);
+    setAllowlistText(updatedAllowlist.emails.join('\n'));
+    flash(`Blocked ${member.email}.`);
   };
 
   const handleSaveAllowlist = async () => {
@@ -251,6 +275,62 @@ export function AdminPage() {
 
         {tab === 'members' && (
           <div className="space-y-5">
+            <section className="rounded-2xl border border-subtle bg-surface p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-primary">
+                  Pending Requests ({pendingRequests})
+                </h2>
+                <span className="text-xs text-secondary">
+                  Confirmed emails awaiting approval
+                </span>
+              </div>
+
+              {pendingRequests === 0 ? (
+                <p className="text-xs text-secondary py-2">
+                  No pending access requests right now.
+                </p>
+              ) : (
+                <div className="divide-y divide-subtle">
+                  {users
+                    .filter((u) => u.status === 'pending')
+                    .map((u) => (
+                      <div
+                        key={u.uid}
+                        className="py-3 flex flex-wrap items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-primary truncate">
+                            {u.name || u.email}
+                          </p>
+                          <p className="text-xs text-secondary truncate">
+                            {u.email} · Confirmed{' '}
+                            {new Date(u.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => void handleApproveUser(u)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-semibold hover:opacity-90"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                            <span>Approve</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleRejectUser(u)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-subtle bg-canvas hover:bg-surface-hover text-xs font-medium text-danger"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            <span>Reject / Block</span>
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </section>
+
             <section className="rounded-2xl border border-subtle bg-surface p-5 space-y-3">
               <h2 className="text-sm font-semibold text-primary">Allowlist Emails</h2>
               <p className="text-xs text-secondary">

@@ -58,6 +58,8 @@ export interface DataAdapter {
   // Admin-only operations (enforced by Postgres RLS + public.is_admin())
   adminGetAllUsers(): Promise<UserProfile[]>;
   adminUpdateUserStatus(uid: string, status: UserStatus): Promise<void>;
+  adminApproveUser(uid: string, email: string): Promise<void>;
+  adminRejectUser(uid: string, email: string): Promise<void>;
   adminGetAllowlist(): Promise<AllowlistConfig>;
   adminUpdateAllowlist(emails: string[]): Promise<void>;
   adminUpdateAppConfig(config: Partial<AppConfig>): Promise<void>;

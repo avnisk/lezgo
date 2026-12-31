@@ -486,6 +486,39 @@ export const supabaseAdapter: DataAdapter = {
     if (error) throw error;
   },
 
+  async adminApproveUser(uid, email) {
+    const client = requireSupabase();
+    const normalized = email.trim().toLowerCase();
+    if (normalized) {
+      const { error: allowErr } = await client
+        .from('allowlist')
+        .upsert({ email: normalized }, { onConflict: 'email' });
+      if (allowErr) throw allowErr;
+    }
+    const { error: profileErr } = await client
+      .from('profiles')
+      .update({ status: 'active' })
+      .eq('id', uid);
+    if (profileErr) throw profileErr;
+  },
+
+  async adminRejectUser(uid, email) {
+    const client = requireSupabase();
+    const normalized = email.trim().toLowerCase();
+    if (normalized) {
+      const { error: allowErr } = await client
+        .from('allowlist')
+        .delete()
+        .eq('email', normalized);
+      if (allowErr) throw allowErr;
+    }
+    const { error: profileErr } = await client
+      .from('profiles')
+      .update({ status: 'blocked' })
+      .eq('id', uid);
+    if (profileErr) throw profileErr;
+  },
+
   async adminGetAllowlist() {
     const client = requireSupabase();
     const { data, error } = await client

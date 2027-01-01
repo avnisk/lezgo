@@ -1,5 +1,5 @@
 import { useTheme } from '../context/ThemeContext';
-import { SpiderWeb } from './SpiderWeb';
+import SpiderWeb from './SpiderWeb';
 
 export function SpiderWebBackground() {
   const { visualTheme, mode } = useTheme();
@@ -11,8 +11,8 @@ export function SpiderWebBackground() {
   if (mode === 'light') {
     return (
       <SpiderWeb
-        color="#8B0000"
-        opacity={28}
+        color="#7F1D1D"
+        opacity={32}
         nodes={false}
       />
     );
@@ -20,11 +20,11 @@ export function SpiderWebBackground() {
 
   return (
     <SpiderWeb
-      color="#DCE6FF"
-      opacity={26}
-      nodes
+      color="#E2E8F0"
+      opacity={28}
+      nodes={true}
       nodeColor="#FFFFFF"
-      nodeSize={2}
+      nodeSize={2.5}
     />
   );
 }

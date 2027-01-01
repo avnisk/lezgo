@@ -8,6 +8,8 @@ export interface SpiderButtonProps extends ButtonHTMLAttributes<HTMLButtonElemen
   background?: string;
   cobwebs?: boolean;
   cursor?: 'arrow' | 'native';
+  size?: number;
+  disableWebGL?: boolean;
   children: ReactNode;
 }
 
@@ -60,6 +62,8 @@ export function SpiderButton({
   background = 'transparent',
   cobwebs = true,
   cursor = 'native',
+  size = 16,
+  disableWebGL = false,
   className = '',
   disabled = false,
   children,
@@ -71,30 +75,50 @@ export function SpiderButton({
   const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [hovered, setHovered] = useState(false);
   const [pointer, setPointer] = useState({ x: 0.5, y: 0.5 });
+  const [webglFailed, setWebglFailed] = useState(false);
+
+  const useFallback = disableWebGL || webglFailed;
 
   useEffect(() => {
+    if (useFallback) return;
     const canvas = glCanvasRef.current;
     if (!canvas) return;
     const gl = canvas.getContext('webgl', { alpha: true, antialias: true });
-    if (!gl) return;
+    if (!gl) {
+      setWebglFailed(true);
+      return;
+    }
 
     const compile = (typeId: number, src: string) => {
       const sh = gl.createShader(typeId);
       if (!sh) return null;
       gl.shaderSource(sh, src);
       gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        return null;
+      }
       return sh;
     };
 
     const vs = compile(gl.VERTEX_SHADER, VERT_SHADER);
     const fs = compile(gl.FRAGMENT_SHADER, FRAG_SHADER);
-    if (!vs || !fs) return;
+    if (!vs || !fs) {
+      setWebglFailed(true);
+      return;
+    }
 
     const prog = gl.createProgram();
-    if (!prog) return;
+    if (!prog) {
+      setWebglFailed(true);
+      return;
+    }
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
     gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      setWebglFailed(true);
+      return;
+    }
     gl.useProgram(prog);
 
     const buf = gl.createBuffer();
@@ -146,7 +170,7 @@ export function SpiderButton({
     return () => {
       window.cancelAnimationFrame(rafId);
     };
-  }, [suitColor, webColor, hovered, pointer, disabled]);
+  }, [useFallback, suitColor, webColor, hovered, pointer, disabled]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = stageRef.current?.getBoundingClientRect();
@@ -165,8 +189,14 @@ export function SpiderButton({
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onPointerMove={handlePointerMove}
-      style={{ background }}
-      className={`relative ${isFullWidth ? 'flex w-full' : 'inline-flex'} max-w-full ${
+      style={{
+        width: isFullWidth ? '100%' : 'auto',
+        height: 'auto',
+        minHeight: size + 24,
+        overflow: 'visible',
+        background,
+      }}
+      className={`relative ${isFullWidth ? 'flex' : 'inline-flex'} items-center max-w-full ${
         cursor === 'arrow' ? 'cursor-pointer' : ''
       }`}
     >
@@ -176,17 +206,23 @@ export function SpiderButton({
         onClick={onClick}
         style={{
           backgroundColor: suitColor,
+          backgroundImage:
+            useFallback && hovered && !disabled
+              ? `radial-gradient(circle at ${pointer.x * 100}% ${pointer.y * 100}%, ${webColor}40, transparent 65%)`
+              : undefined,
           color: textColor,
         }}
         className={`relative overflow-hidden transition-transform duration-150 active:scale-[0.98] disabled:opacity-50 ${className}`}
         {...rest}
       >
-        {/* WebGL Shader Surface */}
-        <canvas
-          ref={glCanvasRef}
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full pointer-events-none rounded-[inherit]"
-        />
+        {/* WebGL Shader Surface (skipped when fallback active) */}
+        {!useFallback && (
+          <canvas
+            ref={glCanvasRef}
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full pointer-events-none rounded-[inherit]"
+          />
+        )}
 
         {/* Interactive Cobweb Strands Shooting Toward Pointer */}
         {cobwebs && hovered && !disabled && (
@@ -221,7 +257,10 @@ export function ThemePrimaryButton({
   className = '',
   children,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { children: ReactNode }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  children: ReactNode;
+  disableWebGL?: boolean;
+}) {
   const { visualTheme, mode } = useTheme();
 
   if (visualTheme === 'spiderman') {

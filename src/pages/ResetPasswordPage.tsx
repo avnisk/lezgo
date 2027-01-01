@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, KeyRound } from 'lucide-react';
+import { ThemePrimaryButton } from '../components/SpiderButton';
 import { useAuth } from '../context/AuthContext';
 
 export function ResetPasswordPage() {
@@ -126,13 +127,13 @@ export function ResetPasswordPage() {
               />
             </div>
 
-            <button
+            <ThemePrimaryButton
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 rounded-xl bg-accent text-white text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+              className="w-full py-2.5 rounded-xl text-sm font-semibold"
             >
               {submitting ? 'Updating...' : 'Update Password'}
-            </button>
+            </ThemePrimaryButton>
           </form>
         )}
       </div>

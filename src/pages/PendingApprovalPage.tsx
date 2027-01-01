@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { Clock, LogOut, RefreshCw, ShieldAlert } from 'lucide-react';
+import { ThemePrimaryButton } from '../components/SpiderButton';
 import { useAuth } from '../context/AuthContext';
 
 export function PendingApprovalPage() {
@@ -39,14 +40,14 @@ export function PendingApprovalPage() {
 
         <div className="flex items-center justify-center gap-3 pt-2">
           {!isRejected && (
-            <button
+            <ThemePrimaryButton
               type="button"
               onClick={() => void refreshAuthState()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold hover:opacity-90"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Refresh status</span>
-            </button>
+            </ThemePrimaryButton>
           )}
           <button
             type="button"

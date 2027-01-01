@@ -10,6 +10,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { ThemePrimaryButton } from '../components/SpiderButton';
 import { useAuth } from '../context/AuthContext';
 import { dataAdapter } from '../services/dataAdapter';
 import type {
@@ -347,16 +348,19 @@ export function AdminPage() {
                 onChange={(e) => setAllowlistText(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-subtle bg-canvas text-xs font-mono text-primary"
               />
-              <button
+              <ThemePrimaryButton
                 type="button"
                 onClick={() => void handleSaveAllowlist()}
-                className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold hover:opacity-90"
+                className="px-4 py-2 rounded-xl text-xs font-semibold"
               >
                 Save Allowlist
-              </button>
+              </ThemePrimaryButton>
             </section>
 
-            <section className="rounded-2xl border border-subtle bg-surface p-5 space-y-3 overflow-x-auto">
+            <section
+              className="rounded-2xl border border-subtle bg-surface p-5 space-y-3 overflow-x-auto"
+              data-lenis-prevent
+            >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-sm font-semibold text-primary">Member Metadata</h2>
                 <div className="inline-flex rounded-xl border border-subtle bg-canvas p-1 gap-1">

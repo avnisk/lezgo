@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Archive, Check, Flame, Pencil, Plus, X } from 'lucide-react';
+import { ThemePrimaryButton } from './SpiderButton';
 import type { Habit } from '../types/tracker';
 
 interface HabitChecklistProps {
@@ -150,8 +151,11 @@ export function HabitChecklist({
       )}
 
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs">
-          <div className="w-full max-w-sm bg-surface border-l border-subtle h-full p-5 flex flex-col justify-between shadow-xl">
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs"
+          data-lenis-prevent
+        >
+          <div className="w-full max-w-sm bg-surface border-l border-subtle h-full p-5 flex flex-col justify-between shadow-xl overflow-y-auto">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-semibold text-primary">
@@ -232,14 +236,14 @@ export function HabitChecklist({
             </div>
 
             <div className="space-y-2 pt-4 border-t border-subtle">
-              <button
+              <ThemePrimaryButton
                 type="submit"
                 form="habit-form"
                 disabled={saving}
-                className="w-full py-2.5 rounded-xl bg-accent text-white text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl text-sm font-semibold"
               >
                 {saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Habit'}
-              </button>
+              </ThemePrimaryButton>
               {editing && (
                 <button
                   type="button"

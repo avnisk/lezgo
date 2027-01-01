@@ -165,6 +165,7 @@
     transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
     position: relative;
     min-height: 100vh;
+    overflow-x: hidden;
   }
 
   #root {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { AlertCircle, Lock, LogOut, MailCheck, RefreshCw, Shield } from 'lucide-react';
+import { ThemePrimaryButton } from '../components/SpiderButton';
 import { useAuth } from '../context/AuthContext';
 import { isSupabaseConfigured } from '../lib/supabase';
 
@@ -382,7 +383,7 @@ export function LoginPage() {
             </div>
           )}
 
-          <button
+          <ThemePrimaryButton
             type="submit"
             disabled={
               !isSupabaseConfigured ||
@@ -390,7 +391,7 @@ export function LoginPage() {
               isEmailCoolingDown ||
               (Boolean(turnstileSiteKey) && !captchaToken)
             }
-            className="w-full py-2.5 rounded-xl bg-accent text-white text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
+            className="w-full py-2.5 rounded-xl text-sm font-semibold"
           >
             {submitting
               ? 'Please wait...'
@@ -405,7 +406,7 @@ export function LoginPage() {
                 ? `Resend in ${cooldownSeconds}s`
                 : 'Send reset link'
               : 'Create Account'}
-          </button>
+          </ThemePrimaryButton>
 
           {mode === 'forgot' && (
             <div className="text-center">

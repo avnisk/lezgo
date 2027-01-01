@@ -87,7 +87,7 @@ export function Layout() {
       )}
 
       <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur border-b border-subtle">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6">
             <Link
               to={isAdminSession ? '/admin' : '/'}
@@ -221,7 +221,7 @@ export function Layout() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <Outlet />
       </main>
     </div>

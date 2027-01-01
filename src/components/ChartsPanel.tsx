@@ -187,7 +187,7 @@ export function ChartsPanel({ logs, habits, rangeLabel }: ChartsPanelProps) {
             <h3 className="text-sm font-semibold text-primary">2027 Completion Heatmap</h3>
             <span className="text-xs text-secondary">365 days</span>
           </div>
-          <div className="overflow-x-auto pb-1">
+          <div className="overflow-x-auto pb-1" data-lenis-prevent>
             <div className="grid grid-rows-7 grid-flow-col gap-1 min-w-[640px]">
               {heatmapDays.map((cell) => {
                 const opacity =

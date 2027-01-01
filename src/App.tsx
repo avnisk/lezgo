@@ -4,6 +4,7 @@ import { AdminRoute } from './components/AdminRoute';
 import { HangingSpiderman } from './components/HangingSpiderman';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { SmoothScrollProvider } from './components/SmoothScrollProvider';
 import { SpiderWebBackground } from './components/SpiderWebBackground';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -23,43 +24,45 @@ export function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <SpiderWebBackground />
-        <HangingSpiderman />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/reset-password" element={<ResetPasswordPage />} />
-            <Route path="/pending" element={<PendingApprovalPage />} />
-            <Route path="/403" element={<ForbiddenPage />} />
+        <SmoothScrollProvider>
+          <SpiderWebBackground />
+          <HangingSpiderman />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/pending" element={<PendingApprovalPage />} />
+              <Route path="/403" element={<ForbiddenPage />} />
 
-            <Route element={<ProtectedRoute />}>
-              <Route element={<Layout />}>
-                <Route path="/" element={<TodayPage />} />
-                <Route path="/analytics" element={<AnalyticsPage />} />
-                <Route path="/goals" element={<GoalsPage />} />
+              <Route element={<ProtectedRoute />}>
+                <Route element={<Layout />}>
+                  <Route path="/" element={<TodayPage />} />
+                  <Route path="/analytics" element={<AnalyticsPage />} />
+                  <Route path="/goals" element={<GoalsPage />} />
 
-                <Route element={<AdminRoute />}>
-                  <Route
-                    path="/admin"
-                    element={
-                      <Suspense
-                        fallback={
-                          <div className="py-12 text-center text-sm text-secondary">
-                            Loading admin portal...
-                          </div>
-                        }
-                      >
-                        <AdminPage />
-                      </Suspense>
-                    }
-                  />
+                  <Route element={<AdminRoute />}>
+                    <Route
+                      path="/admin"
+                      element={
+                        <Suspense
+                          fallback={
+                            <div className="py-12 text-center text-sm text-secondary">
+                              Loading admin portal...
+                            </div>
+                          }
+                        >
+                          <AdminPage />
+                        </Suspense>
+                      }
+                    />
+                  </Route>
                 </Route>
               </Route>
-            </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </SmoothScrollProvider>
       </AuthProvider>
     </ThemeProvider>
   );

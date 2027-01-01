@@ -82,42 +82,51 @@
 }
 
 /* ==========================================================================
-   3. Spider-Man Theme
+   3. Spider-Man Theme (Light = Classic Spidey, Dark = Symbiote Black Suit)
    ========================================================================== */
 [data-theme='spiderman'][data-mode='light'] {
   --bg-canvas: #f8fafc;
   --bg-surface: #ffffff;
   --bg-surface-hover: #f1f5f9;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --border-subtle: #dbe3ef;
-  --accent-primary: #dc2626;
-  --accent-soft: #fee2e2;
-  --status-success: #1d4ed8;
+  --text-primary: #0d1b3e;
+  --text-secondary: #547582;
+  --border-subtle: #cbd5e1;
+  --accent-primary: #d60a12;
+  --accent-soft: rgba(214, 10, 18, 0.1);
+  --status-success: #004488;
   --status-warning: #d97706;
-  --status-danger: #b91c1c;
-  --chart-1: #dc2626;
-  --chart-2: #1d4ed8;
-  --chart-3: #0f172a;
-  --chart-4: #f59e0b;
+  --status-danger: #d60a12;
+  --chart-1: #d60a12;
+  --chart-2: #0066cc;
+  --chart-3: #0d1b3e;
+  --chart-4: #547582;
 }
 
 [data-theme='spiderman'][data-mode='dark'] {
-  --bg-canvas: #090d1a;
-  --bg-surface: #11182c;
-  --bg-surface-hover: #19233d;
+  --bg-canvas: #060810;
+  --bg-surface: #0b0e17;
+  --bg-surface-hover: #141b2d;
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
-  --border-subtle: #212e4f;
-  --accent-primary: #e23636;
-  --accent-soft: rgba(226, 54, 54, 0.18);
-  --status-success: #3b82f6;
-  --status-warning: #fbbf24;
-  --status-danger: #f87171;
-  --chart-1: #e23636;
-  --chart-2: #3b82f6;
-  --chart-3: #fbbf24;
-  --chart-4: #a855f7;
+  --border-subtle: #1e293b;
+  --accent-primary: #e2e8f0;
+  --accent-soft: rgba(203, 213, 225, 0.14);
+  --status-success: #cbd5e1;
+  --status-warning: #94a3b8;
+  --status-danger: #ef4444;
+  --chart-1: #ffffff;
+  --chart-2: #94a3b8;
+  --chart-3: #0066cc;
+  --chart-4: #6b000b;
+}
+
+[data-theme='spiderman'][data-mode='dark'] .bg-accent.text-white {
+  color: #060810;
+}
+
+[data-theme='spiderman'][data-mode='dark'] .shadow-sm,
+[data-theme='spiderman'][data-mode='dark'] .rounded-2xl.border {
+  box-shadow: 0 0 0 1px rgba(203, 213, 225, 0.04), 0 8px 24px -12px rgba(107, 0, 11, 0.35);
 }
 
 @layer base {
@@ -175,11 +184,110 @@
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.055;
   background-repeat: no-repeat;
   background-position: top right, bottom left;
-  background-size: 260px 260px, 220px 220px;
+  background-size: 320px 320px, 260px 260px;
+}
+
+[data-theme='spiderman'][data-mode='light'] body::before {
+  opacity: 0.16;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23e23636' stroke-width='1.5'%3E%3Cpath d='M200 0L0 200M200 0L70 200M200 0L140 200M200 0L0 130M200 0L0 60'/%3E%3Cpath d='M160 0A40 40 0 0 0 200 40M120 0A80 80 0 0 0 200 80M80 0A120 120 0 0 0 200 120M40 0A160 160 0 0 0 200 160'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%231d4ed8' stroke-width='1.5'%3E%3Cpath d='M0 200L200 0M0 200L130 0M0 200L60 0M0 200L200 70M0 200L200 140'/%3E%3Cpath d='M40 200A40 40 0 0 0 0 160M80 200A80 80 0 0 0 0 120M120 200A120 120 0 0 0 0 80M160 200A160 160 0 0 0 0 40'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%2394a3b8' stroke-width='1.2'%3E%3Cpath d='M240 0L0 240M240 0L70 240M240 0L155 240M240 0L0 155M240 0L0 70'/%3E%3Cpath d='M195 0A45 45 0 0 0 240 45M150 0A90 90 0 0 0 240 90M100 0A140 140 0 0 0 240 140M50 0A190 190 0 0 0 240 190'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%23cbd5e1' stroke-width='1.2'%3E%3Cpath d='M0 240L240 0M0 240L160 0M0 240L80 0M0 240L240 80M0 240L240 160'/%3E%3Cpath d='M45 240A45 45 0 0 0 0 195M95 240A95 95 0 0 0 0 145M145 240A145 145 0 0 0 0 95M195 240A195 195 0 0 0 0 45'/%3E%3C/svg%3E");
+}
+
+[data-theme='spiderman'][data-mode='dark'] body::before {
+  opacity: 0.14;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%2364748b' stroke-width='1.2'%3E%3Cpath d='M240 0L0 240M240 0L70 240M240 0L155 240M240 0L0 155M240 0L0 70'/%3E%3Cpath d='M195 0A45 45 0 0 0 240 45M150 0A90 90 0 0 0 240 90M100 0A140 140 0 0 0 240 140M50 0A190 190 0 0 0 240 190'/%3E%3Ccircle cx='195' cy='45' r='2' fill='%23ffffff' opacity='0.5'/%3E%3Ccircle cx='140' cy='100' r='2' fill='%23ffffff' opacity='0.4'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none' stroke='%23475569' stroke-width='1.2'%3E%3Cpath d='M0 240L240 0M0 240L160 0M0 240L80 0M0 240L240 80M0 240L240 160'/%3E%3Cpath d='M45 240A45 45 0 0 0 0 195M95 240A95 95 0 0 0 0 145M145 240A145 145 0 0 0 0 95M195 240A195 195 0 0 0 0 45'/%3E%3Ccircle cx='95' cy='145' r='2' fill='%23ffffff' opacity='0.4'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   Hanging Spider-Man Keyframes
+   ========================================================================== */
+@keyframes spideySwing {
+  0%,
+  100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+@keyframes spideyBob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes spideyBlink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94%,
+  97% {
+    transform: scaleY(0.18);
+  }
+}
+
+@keyframes spideyFlipDrop {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  35% {
+    transform: translateY(26px) rotate(180deg);
+  }
+  70% {
+    transform: translateY(18px) rotate(360deg);
+  }
+  100% {
+    transform: translateY(0px) rotate(360deg);
+  }
+}
+
+@keyframes spideyShootWeb {
+  0% {
+    height: 0px;
+    opacity: 0.9;
+  }
+  50% {
+    height: 44px;
+    opacity: 1;
+  }
+  100% {
+    height: 0px;
+    opacity: 0;
+  }
+}
+
+.animate-spidey-swing {
+  transform-origin: top center;
+  animation: spideySwing 5.5s ease-in-out infinite;
+}
+
+.animate-spidey-bob {
+  animation: spideyBob 3.6s ease-in-out infinite;
+}
+
+.animate-spidey-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spideyBlink 4.8s ease-in-out infinite;
+}
+
+.animate-spidey-flip {
+  transform-origin: center;
+  animation: spideyFlipDrop 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-spidey-shoot {
+  animation: spideyShootWeb 650ms ease-out forwards;
 }

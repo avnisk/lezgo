@@ -24,7 +24,7 @@ const THEME_OPTIONS: Array<{
 }> = [
   { id: 'simple', label: 'Simple', swatchPrimary: '#4f46e5', swatchSecondary: '#0d9488' },
   { id: 'starry', label: 'Starry', swatchPrimary: '#a78bfa', swatchSecondary: '#fbbf24' },
-  { id: 'spiderman', label: 'Spider-Man', swatchPrimary: '#e23636', swatchSecondary: '#1d4ed8' },
+  { id: 'spiderman', label: 'Spider-Man', swatchPrimary: '#D60A12', swatchSecondary: '#004488' },
 ];
 
 export function Layout() {

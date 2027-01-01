@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AdminRoute } from './components/AdminRoute';
+import { HangingSpiderman } from './components/HangingSpiderman';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
@@ -21,6 +22,7 @@ export function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
+        <HangingSpiderman />
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />

@@ -5,17 +5,17 @@ import { useTheme } from '../context/ThemeContext';
 const VISIBLE_STORAGE_KEY = 'lezgo_spidey_visible';
 
 const CLASSIC_QUIPS = [
-  'Thwip!',
-  'Need some backup?',
-  'Friendly neighborhood check-in!',
-  'Keep that streak alive!',
+  'THWIP!',
+  'Need backup?',
+  'Friendly check-in!',
+  'Keep the streak!',
 ];
 
 const SYMBIOTE_QUIPS = [
-  'Thwip!',
-  'The suit feels... focused.',
+  'THWIP!',
   'Darkness suits us.',
-  'Eyes on the goal.',
+  'Stay locked in.',
+  'Eyes on 2027.',
 ];
 
 function readVisible(): boolean {
@@ -30,7 +30,7 @@ export function HangingSpiderman() {
   const { visualTheme, mode } = useTheme();
   const [visible, setVisible] = useState<boolean>(readVisible);
   const [hovered, setHovered] = useState(false);
-  const [flipping, setFlipping] = useState(false);
+  const [dropping, setDropping] = useState(false);
   const [quipIndex, setQuipIndex] = useState(0);
 
   if (visualTheme !== 'spiderman') {
@@ -39,7 +39,7 @@ export function HangingSpiderman() {
 
   const isSymbiote = mode === 'dark';
   const quips = isSymbiote ? SYMBIOTE_QUIPS : CLASSIC_QUIPS;
-  const activeQuip = flipping ? 'Thwip!' : quips[quipIndex % quips.length];
+  const activeQuip = dropping ? 'THWIP!' : quips[quipIndex % quips.length];
 
   const toggleVisible = (next: boolean) => {
     setVisible(next);
@@ -51,10 +51,10 @@ export function HangingSpiderman() {
   };
 
   const handleTap = () => {
-    if (flipping) return;
-    setFlipping(true);
+    if (dropping) return;
+    setDropping(true);
     setQuipIndex((prev) => prev + 1);
-    window.setTimeout(() => setFlipping(false), 780);
+    window.setTimeout(() => setDropping(false), 760);
   };
 
   if (!visible) {
@@ -62,7 +62,7 @@ export function HangingSpiderman() {
       <button
         type="button"
         onClick={() => toggleVisible(true)}
-        className="fixed top-16 right-3 z-40 inline-flex items-center gap-1 px-2 py-1 rounded-full border border-subtle bg-surface/90 text-[10px] font-medium text-secondary hover:text-primary shadow-sm backdrop-blur"
+        className="fixed top-16 right-3 z-40 inline-flex items-center gap-1 px-2 py-1 rounded-full border border-subtle bg-surface text-[10px] font-semibold text-primary shadow-sm"
         title="Show Spider-Man"
       >
         <Eye className="w-3 h-3" />
@@ -71,32 +71,35 @@ export function HangingSpiderman() {
     );
   }
 
-  const suitPrimary = isSymbiote ? '#0B0E17' : '#D60A12';
-  const suitSecondary = isSymbiote ? '#1E293B' : '#004488';
-  const suitStroke = isSymbiote ? '#334155' : '#0D1B3E';
-  const eyeFill = '#FFFFFF';
-  const eyeOutline = isSymbiote ? '#CBD5E1' : '#0D1B3E';
-  const webLineColor = isSymbiote ? '#E2E8F0' : '#94A3B8';
+  // Pixel-art palette
+  const outline = isSymbiote ? '#CBD5E1' : '#000000';
+  const suitMain = isSymbiote ? '#18181B' : '#DC2626';
+  const suitShade = isSymbiote ? '#09090B' : '#B80000';
+  const suitSecondary = isSymbiote ? '#27272A' : '#1D4ED8';
+  const eyeColor = '#FFFFFF';
+  const emblemColor = isSymbiote ? '#FFFFFF' : '#000000';
 
   return (
     <div
-      className="fixed top-14 right-2 sm:right-6 z-40 select-none pointer-events-none scale-75 sm:scale-100 origin-top-right"
+      className="fixed top-0 right-2 sm:right-6 z-40 select-none pointer-events-none scale-75 sm:scale-100 origin-top-right"
       aria-hidden="true"
     >
       <div className="relative flex flex-col items-center animate-spidey-swing">
-        {/* Top Web Strand */}
+        {/* Glowing Vertical Web Line Attached to Top Edge */}
         <div
-          className="w-[1.5px] h-8 sm:h-11 transition-all duration-300"
+          className="w-[2px] h-16 sm:h-20"
           style={{
-            backgroundColor: webLineColor,
-            boxShadow: isSymbiote ? '0 0 6px rgba(255,255,255,0.45)' : 'none',
+            backgroundColor: '#FFFFFF',
+            boxShadow: isSymbiote
+              ? '0 0 8px rgba(255,255,255,0.85)'
+              : '0 0 6px rgba(255,255,255,0.9), 0 0 2px rgba(0,0,0,0.45)',
           }}
         />
 
-        {/* Interactive Spidey Figure */}
+        {/* Interactive Pixel-Art Upside-Down Sprite */}
         <div
           className={`relative pointer-events-auto cursor-pointer group ${
-            flipping ? 'animate-spidey-flip' : 'animate-spidey-bob'
+            dropping ? 'animate-spidey-drop' : 'animate-spidey-bob'
           }`}
           onMouseEnter={() => {
             setHovered(true);
@@ -104,9 +107,9 @@ export function HangingSpiderman() {
           }}
           onMouseLeave={() => setHovered(false)}
           onClick={handleTap}
-          title="Click for a flip!"
+          title="Click for THWIP!"
         >
-          {/* Hide button on hover */}
+          {/* Discreet Hide Button on Hover */}
           <button
             type="button"
             onClick={(e) => {
@@ -114,142 +117,85 @@ export function HangingSpiderman() {
               toggleVisible(false);
             }}
             aria-label="Hide hanging Spider-Man"
-            className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-2 -right-2 w-5 h-5 rounded-full bg-surface border border-subtle text-secondary hover:text-primary flex items-center justify-center shadow-sm z-20"
+            className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-2 -right-2 w-5 h-5 rounded-full bg-surface border border-subtle text-primary flex items-center justify-center shadow-sm z-20"
           >
             <X className="w-3 h-3" />
           </button>
 
-          {/* Speech Bubble */}
-          {(hovered || flipping) && (
-            <div className="absolute right-full mr-2 top-6 whitespace-nowrap rounded-xl border border-subtle bg-surface px-2.5 py-1 text-[11px] font-semibold text-primary shadow-md">
+          {/* Pixel Speech Bubble */}
+          {(hovered || dropping) && (
+            <div className="absolute right-full mr-2 top-8 whitespace-nowrap rounded-lg border-2 border-subtle bg-surface px-2.5 py-1 text-[11px] font-bold tracking-wide text-primary shadow-md">
               {activeQuip}
             </div>
           )}
 
-          {/* Hanging Upside-Down Spider-Man SVG */}
+          {/* 16x22 Upside-Down Chibi Pixel-Art Spider-Man */}
           <svg
             width="64"
-            height="86"
-            viewBox="0 0 64 86"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="drop-shadow-md transition-transform duration-200 group-hover:scale-105"
+            height="84"
+            viewBox="0 0 16 21"
+            shapeRendering="crispEdges"
+            style={{ imageRendering: 'pixelated' }}
+            className="drop-shadow-md transition-transform duration-150 group-hover:scale-105"
           >
-            {/* Feet / Legs clinging to web at top */}
-            <path
-              d="M27 2 C25 10, 22 18, 25 26"
-              stroke={suitSecondary}
-              strokeWidth="6"
-              strokeLinecap="round"
-            />
-            <path
-              d="M37 2 C39 10, 42 18, 39 26"
-              stroke={suitSecondary}
-              strokeWidth="6"
-              strokeLinecap="round"
-            />
+            {/* Boots / Feet gripping the web at top */}
+            <rect x="6" y="0" width="2" height="2" fill={suitMain} />
+            <rect x="8" y="0" width="2" height="2" fill={suitMain} />
+            <rect x="5" y="0" width="1" height="2" fill={outline} />
+            <rect x="10" y="0" width="1" height="2" fill={outline} />
+
+            {/* Blue / Symbiote Legs */}
+            <rect x="5" y="2" width="2" height="3" fill={suitSecondary} />
+            <rect x="9" y="2" width="2" height="3" fill={suitSecondary} />
+            <rect x="4" y="2" width="1" height="3" fill={outline} />
+            <rect x="7" y="2" width="2" height="2" fill={outline} />
+            <rect x="11" y="2" width="1" height="3" fill={outline} />
 
             {/* Torso */}
-            <rect
-              x="21"
-              y="22"
-              width="22"
-              height="24"
-              rx="9"
-              fill={suitPrimary}
-              stroke={suitStroke}
-              strokeWidth="1.5"
-            />
+            <rect x="4" y="5" width="8" height="5" fill={suitMain} />
+            <rect x="3" y="5" width="1" height="5" fill={outline} />
+            <rect x="12" y="5" width="1" height="5" fill={outline} />
+            {/* Side panels */}
+            <rect x="4" y="6" width="1" height="3" fill={suitSecondary} />
+            <rect x="11" y="6" width="1" height="3" fill={suitSecondary} />
+            {/* Chest spider emblem */}
+            <rect x="7" y="6" width="2" height="2" fill={emblemColor} />
+            <rect x="6" y="6" width="1" height="1" fill={emblemColor} />
+            <rect x="9" y="6" width="1" height="1" fill={emblemColor} />
+            <rect x="6" y="8" width="1" height="1" fill={emblemColor} />
+            <rect x="9" y="8" width="1" height="1" fill={emblemColor} />
 
-            {/* Classic suit side blue panels or Symbiote white chest spider */}
-            {isSymbiote ? (
-              <g>
-                {/* Stylized white symbiote spider emblem */}
-                <ellipse cx="32" cy="34" rx="3.2" ry="4.5" fill="#FFFFFF" />
-                <path
-                  d="M29 32 L23 28 M29 34 L22 34 M29 36 L24 41 M35 32 L41 28 M35 34 L42 34 M35 36 L40 41"
-                  stroke="#FFFFFF"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                />
-              </g>
-            ) : (
-              <g>
-                {/* Blue side panels & small black chest spider */}
-                <path d="M21.5 26 L25 32 L21.5 41 Z" fill={suitSecondary} />
-                <path d="M42.5 26 L39 32 L42.5 41 Z" fill={suitSecondary} />
-                <circle cx="32" cy="34" r="2.2" fill="#0D1B3E" />
-                <path
-                  d="M30 33 L27 30 M30 35 L27 38 M34 33 L37 30 M34 35 L37 38"
-                  stroke="#0D1B3E"
-                  strokeWidth="1"
-                  strokeLinecap="round"
-                />
-              </g>
-            )}
+            {/* Arms */}
+            <rect x="2" y="6" width="1" height="4" fill={suitSecondary} />
+            <rect x="13" y="6" width="1" height="4" fill={suitSecondary} />
+            <rect x="1" y="6" width="1" height="4" fill={outline} />
+            <rect x="14" y="6" width="1" height="4" fill={outline} />
+            {/* Red / Symbiote Gloves */}
+            <rect x="2" y="10" width="2" height="2" fill={suitMain} />
+            <rect x="12" y="10" width="2" height="2" fill={suitMain} />
+            <rect x="1" y="10" width="1" height="2" fill={outline} />
+            <rect x="14" y="10" width="1" height="2" fill={outline} />
 
-            {/* Arms (left arm folded/curled, right arm reaching down for web shoot) */}
-            <path
-              d="M22 30 C14 34, 15 44, 21 47"
-              stroke={suitPrimary}
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-            <path
-              d="M42 30 C49 36, 48 47, 43 52"
-              stroke={suitPrimary}
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
+            {/* Upside-Down Head / Mask */}
+            <rect x="4" y="10" width="8" height="1" fill={outline} />
+            <rect x="3" y="11" width="10" height="7" fill={suitMain} />
+            <rect x="4" y="18" width="8" height="1" fill={suitShade} />
+            <rect x="4" y="19" width="8" height="1" fill={outline} />
+            <rect x="2" y="11" width="1" height="7" fill={outline} />
+            <rect x="13" y="11" width="1" height="7" fill={outline} />
 
-            {/* Upside-down Mask / Head */}
-            <g transform="translate(0, 2)">
-              <ellipse
-                cx="32"
-                cy="55"
-                rx="11.5"
-                ry="13"
-                fill={suitPrimary}
-                stroke={suitStroke}
-                strokeWidth="1.5"
-              />
-              {/* Subtle webbing on classic mask */}
-              {!isSymbiote && (
-                <path
-                  d="M32 42 V68 M21 55 H43 M24 46 L40 64 M40 46 L24 64"
-                  stroke="#0D1B3E"
-                  strokeWidth="0.6"
-                  opacity="0.35"
-                />
-              )}
-              {/* Expressive Eye Lenses (blinking) */}
-              <g className="animate-spidey-blink">
-                <path
-                  d="M23.5 52 C25.5 49, 29.5 51, 30 56 C27 57.5, 23.5 55.5, 23.5 52 Z"
-                  fill={eyeFill}
-                  stroke={eyeOutline}
-                  strokeWidth="1.4"
-                />
-                <path
-                  d="M40.5 52 C38.5 49, 34.5 51, 34 56 C37 57.5, 40.5 55.5, 40.5 52 Z"
-                  fill={eyeFill}
-                  stroke={eyeOutline}
-                  strokeWidth="1.4"
-                />
-              </g>
+            {/* Expressive Blinking Pixel Eye Lenses */}
+            <g className="animate-spidey-blink">
+              {/* Left eye outline & white lens */}
+              <rect x="4" y="13" width="3" height="3" fill={outline} />
+              <rect x="4" y="14" width="2" height="2" fill={eyeColor} />
+              <rect x="5" y="13" width="1" height="1" fill={eyeColor} />
+              {/* Right eye outline & white lens */}
+              <rect x="9" y="13" width="3" height="3" fill={outline} />
+              <rect x="10" y="14" width="2" height="2" fill={eyeColor} />
+              <rect x="10" y="13" width="1" height="1" fill={eyeColor} />
             </g>
           </svg>
-
-          {/* Quick downward web shoot on click */}
-          {flipping && (
-            <div
-              className="mx-auto w-[1.5px] animate-spidey-shoot"
-              style={{
-                backgroundColor: webLineColor,
-                boxShadow: isSymbiote ? '0 0 8px rgba(255,255,255,0.7)' : 'none',
-              }}
-            />
-          )}
         </div>
       </div>
     </div>

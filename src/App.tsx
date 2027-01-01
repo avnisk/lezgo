@@ -4,6 +4,7 @@ import { AdminRoute } from './components/AdminRoute';
 import { HangingSpiderman } from './components/HangingSpiderman';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { SpiderWebBackground } from './components/SpiderWebBackground';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AnalyticsPage } from './pages/AnalyticsPage';
@@ -22,6 +23,7 @@ export function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
+        <SpiderWebBackground />
         <HangingSpiderman />
         <BrowserRouter>
           <Routes>

@@ -1,14 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import { Calendar } from 'lucide-react';
+import { BookOpen, Calendar } from 'lucide-react';
 import { HabitChecklist } from '../components/HabitChecklist';
-import { QuickCheckIn } from '../components/QuickCheckIn';
+import { JournalBook, type JournalPageDef } from '../components/JournalBook';
+import {
+  GoodThingCard,
+  MoodCheckInCard,
+  ScreenTimeCard,
+  SleepCard,
+} from '../components/QuickCheckIn';
 import { QuoteBanner } from '../components/QuoteBanner';
 import { useAuth } from '../context/AuthContext';
 import { dataAdapter } from '../services/dataAdapter';
 import { formatDateKey, selectDailyQuote } from '../services/quoteUtils';
 import type { DailyLog, Habit, QuoteTemplate } from '../types/tracker';
 
-function computeHabitStreaks(habits: Habit[], logs: DailyLog[], todayKey: string): Record<string, number> {
+function computeHabitStreaks(
+  habits: Habit[],
+  logs: DailyLog[],
+  todayKey: string
+): Record<string, number> {
   const logMap = new Map(logs.map((l) => [l.date, new Set(l.completedHabitIds || [])]));
   const streaks: Record<string, number> = {};
 
@@ -21,7 +31,6 @@ function computeHabitStreaks(habits: Habit[], logs: DailyLog[], todayKey: string
       if (completedSet?.has(habit.id)) {
         streak++;
       } else if (i > 0) {
-        // Allow today to be incomplete without breaking yesterday's streak
         break;
       }
       cursor.setDate(cursor.getDate() - 1);
@@ -150,48 +159,129 @@ export function TodayPage() {
   if (loading) {
     return (
       <div className="py-12 text-center text-sm text-secondary">
-        Loading today&apos;s check-in...
+        Opening today&apos;s journal...
       </div>
     );
   }
 
   const streaks = computeHabitStreaks(habits, recentLogs, todayKey);
+  const formattedDate = new Date().toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 
-  return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs text-secondary">
-          <Calendar className="w-4 h-4 text-accent" />
-          <span className="font-medium text-primary">
-            {new Date().toLocaleDateString(undefined, {
-              weekday: 'long',
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-            })}
-          </span>
+  const activeHabits = habits.filter((h) => !h.archived);
+  const completedCount = activeHabits.filter((h) =>
+    log.completedHabitIds.includes(h.id)
+  ).length;
+
+  const pages: JournalPageDef[] = [
+    {
+      id: 'cover',
+      label: 'Daily Note',
+      pageNumber: '01',
+      content: (
+        <div className="space-y-5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-medium text-accent">
+              <BookOpen className="w-4 h-4" />
+              <span>2027 Journal</span>
+            </div>
+            <span className="text-[11px] text-secondary">
+              {saveStatus === 'saving'
+                ? 'Saving...'
+                : saveStatus === 'saved'
+                ? 'All changes saved'
+                : ''}
+            </span>
+          </div>
+
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs text-secondary">
+              <Calendar className="w-3.5 h-3.5 text-accent" />
+              <span>Today</span>
+            </div>
+            <h1 className="text-xl font-semibold text-primary tracking-tight">
+              {formattedDate}
+            </h1>
+          </div>
+
+          <QuoteBanner quote={quote} />
+
+          <div className="rounded-xl border border-subtle/60 bg-canvas/60 p-3.5 space-y-1.5 text-xs text-secondary">
+            <div className="flex justify-between">
+              <span>Habits</span>
+              <span className="font-medium text-primary">
+                {completedCount} / {activeHabits.length} done
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span>Sleep</span>
+              <span className="font-medium text-primary">
+                {log.sleepHours !== undefined ? `${log.sleepHours} hrs` : 'Not logged'}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span>Screen time</span>
+              <span className="font-medium text-primary">
+                {Math.floor((log.screenTimeMinutes ?? 0) / 60)}h{' '}
+                {(log.screenTimeMinutes ?? 0) % 60}m
+              </span>
+            </div>
+          </div>
         </div>
-        <span className="text-xs text-secondary">
-          {saveStatus === 'saving'
-            ? 'Saving...'
-            : saveStatus === 'saved'
-            ? 'All changes saved'
-            : ''}
-        </span>
-      </div>
+      ),
+    },
+    {
+      id: 'habits',
+      label: 'Habits',
+      pageNumber: '02',
+      content: (
+        <HabitChecklist
+          embedded
+          habits={habits}
+          completedHabitIds={log.completedHabitIds}
+          streaks={streaks}
+          onToggleHabit={handleToggleHabit}
+          onSaveHabit={handleSaveHabit}
+          onArchiveHabit={handleArchiveHabit}
+        />
+      ),
+    },
+    {
+      id: 'mood',
+      label: 'Mood',
+      pageNumber: '03',
+      content: <MoodCheckInCard embedded log={log} onUpdateLog={handleUpdateLog} />,
+    },
+    {
+      id: 'sleep',
+      label: 'Sleep',
+      pageNumber: '04',
+      content: <SleepCard embedded log={log} onUpdateLog={handleUpdateLog} />,
+    },
+    {
+      id: 'screen',
+      label: 'Screen Time',
+      pageNumber: '05',
+      content: <ScreenTimeCard embedded log={log} onUpdateLog={handleUpdateLog} />,
+    },
+    {
+      id: 'good-thing',
+      label: 'One Good Thing',
+      pageNumber: '06',
+      content: (
+        <GoodThingCard
+          embedded
+          log={log}
+          onUpdateLog={handleUpdateLog}
+          saveStatus={saveStatus}
+        />
+      ),
+    },
+  ];
 
-      <QuoteBanner quote={quote} />
-
-      <HabitChecklist
-        habits={habits}
-        completedHabitIds={log.completedHabitIds}
-        streaks={streaks}
-        onToggleHabit={handleToggleHabit}
-        onSaveHabit={handleSaveHabit}
-        onArchiveHabit={handleArchiveHabit}
-      />
-
-      <QuickCheckIn log={log} onUpdateLog={handleUpdateLog} />
-    </div>
-  );
+  return <JournalBook pages={pages} />;
 }

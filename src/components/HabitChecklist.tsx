@@ -10,6 +10,7 @@ interface HabitChecklistProps {
   onToggleHabit: (habitId: string) => void;
   onSaveHabit: (habit: Omit<Habit, 'id'> & { id?: string }) => Promise<void>;
   onArchiveHabit: (habit: Habit) => Promise<void>;
+  embedded?: boolean;
 }
 
 const PRESET_COLORS = ['#4f46e5', '#0d9488', '#f59e0b', '#ec4899', '#0ea5e9', '#8b5cf6'];
@@ -21,6 +22,7 @@ export function HabitChecklist({
   onToggleHabit,
   onSaveHabit,
   onArchiveHabit,
+  embedded = false,
 }: HabitChecklistProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<Habit | null>(null);
@@ -72,7 +74,13 @@ export function HabitChecklist({
   };
 
   return (
-    <section className="rounded-2xl border border-subtle bg-surface p-5 space-y-4">
+    <section
+      className={
+        embedded
+          ? 'space-y-4'
+          : 'rounded-2xl border border-subtle bg-surface p-5 space-y-4'
+      }
+    >
       <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold text-primary">Today&apos;s Habits</h2>
@@ -80,14 +88,14 @@ export function HabitChecklist({
             {completedCount} / {activeHabits.length} done
           </p>
         </div>
-        <button
+        <ThemePrimaryButton
           type="button"
           onClick={openNewDrawer}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent-soft text-accent text-xs font-semibold hover:opacity-90 transition-opacity"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Add Habit</span>
-        </button>
+        </ThemePrimaryButton>
       </div>
 
       {activeHabits.length === 0 ? (

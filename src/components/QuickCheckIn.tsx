@@ -36,10 +36,12 @@ export function MoodCheckInCard({ log, onUpdateLog, embedded = false }: QuickChe
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Smile className="w-4 h-4 text-accent" />
-          <h3 className="text-base font-semibold text-primary">Mood Check-In</h3>
+          <h3 className="text-base font-semibold text-primary tracking-tight">
+            Mood Check-In
+          </h3>
         </div>
         {log.mood && (
-          <span className="text-xs font-medium text-accent">
+          <span className="text-xs font-semibold text-accent tabular-nums">
             {log.mood} · {MOOD_LABELS[log.mood]}
           </span>
         )}
@@ -102,16 +104,16 @@ export function SleepCard({ log, onUpdateLog, embedded = false }: QuickCheckInPr
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <BedDouble className="w-4 h-4 text-accent" />
-          <h3 className="text-base font-semibold text-primary">Sleep</h3>
+          <h3 className="text-base font-semibold text-primary tracking-tight">Sleep</h3>
         </div>
-        <span className="text-xs text-secondary">
+        <span className="text-xs font-medium text-secondary tabular-nums">
           {log.sleepHours !== undefined ? `${log.sleepHours} hrs` : 'Not logged'}
         </span>
       </div>
 
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label className="block text-[11px] text-secondary mb-1">Hours</label>
+          <label className="block text-[11px] font-medium text-secondary mb-1">Hours</label>
           <input
             type="number"
             step="0.5"
@@ -124,25 +126,25 @@ export function SleepCard({ log, onUpdateLog, embedded = false }: QuickCheckInPr
               })
             }
             placeholder="7.5"
-            className="w-full px-2.5 py-2 rounded-xl border border-subtle bg-canvas text-sm text-primary focus:outline-none focus:ring-2 focus:ring-accent/40"
+            className="w-full px-3 py-2 rounded-xl border border-subtle bg-canvas text-sm text-primary tabular-nums focus:outline-none focus:ring-2 focus:ring-accent/40"
           />
         </div>
         <div>
-          <label className="block text-[11px] text-secondary mb-1">Bedtime</label>
+          <label className="block text-[11px] font-medium text-secondary mb-1">Bedtime</label>
           <input
             type="time"
             value={log.bedtime ?? ''}
             onChange={(e) => onUpdateLog({ bedtime: e.target.value })}
-            className="w-full px-2 py-2 rounded-xl border border-subtle bg-canvas text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent/40"
+            className="w-full px-2.5 py-2 rounded-xl border border-subtle bg-canvas text-xs text-primary tabular-nums focus:outline-none focus:ring-2 focus:ring-accent/40"
           />
         </div>
         <div>
-          <label className="block text-[11px] text-secondary mb-1">Wake</label>
+          <label className="block text-[11px] font-medium text-secondary mb-1">Wake</label>
           <input
             type="time"
             value={log.wakeTime ?? ''}
             onChange={(e) => onUpdateLog({ wakeTime: e.target.value })}
-            className="w-full px-2 py-2 rounded-xl border border-subtle bg-canvas text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent/40"
+            className="w-full px-2.5 py-2 rounded-xl border border-subtle bg-canvas text-xs text-primary tabular-nums focus:outline-none focus:ring-2 focus:ring-accent/40"
           />
         </div>
       </div>
@@ -191,27 +193,27 @@ export function ScreenTimeCard({ log, onUpdateLog, embedded = false }: QuickChec
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Monitor className="w-4 h-4 text-accent" />
-          <h3 className="text-base font-semibold text-primary">Screen Time</h3>
+          <h3 className="text-base font-semibold text-primary tracking-tight">Screen Time</h3>
         </div>
-        <span className="text-xs font-medium text-secondary">
+        <span className="text-xs font-semibold text-secondary tabular-nums">
           {screenHours}h {screenMins}m
         </span>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-[11px] text-secondary mb-1">Hours</label>
+          <label className="block text-[11px] font-medium text-secondary mb-1">Hours</label>
           <input
             type="number"
             min={0}
             max={24}
             value={screenHours}
             onChange={(e) => updateScreenTime(Number(e.target.value || 0), screenMins)}
-            className="w-full px-3 py-2 rounded-xl border border-subtle bg-canvas text-sm text-primary focus:outline-none focus:ring-2 focus:ring-accent/40"
+            className="w-full px-3 py-2 rounded-xl border border-subtle bg-canvas text-sm text-primary tabular-nums focus:outline-none focus:ring-2 focus:ring-accent/40"
           />
         </div>
         <div>
-          <label className="block text-[11px] text-secondary mb-1">Minutes</label>
+          <label className="block text-[11px] font-medium text-secondary mb-1">Minutes</label>
           <input
             type="number"
             min={0}
@@ -219,15 +221,15 @@ export function ScreenTimeCard({ log, onUpdateLog, embedded = false }: QuickChec
             step={5}
             value={screenMins}
             onChange={(e) => updateScreenTime(screenHours, Number(e.target.value || 0))}
-            className="w-full px-3 py-2 rounded-xl border border-subtle bg-canvas text-sm text-primary focus:outline-none focus:ring-2 focus:ring-accent/40"
+            className="w-full px-3 py-2 rounded-xl border border-subtle bg-canvas text-sm text-primary tabular-nums focus:outline-none focus:ring-2 focus:ring-accent/40"
           />
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 pt-1">
+      <div className="grid grid-cols-3 gap-2.5 pt-1">
         {(['study', 'social', 'entertainment'] as const).map((cat) => (
           <div key={cat}>
-            <label className="block text-[10px] text-secondary capitalize mb-1">
+            <label className="block text-[11px] font-medium text-secondary capitalize mb-1">
               {cat} (m)
             </label>
             <input
@@ -243,7 +245,7 @@ export function ScreenTimeCard({ log, onUpdateLog, embedded = false }: QuickChec
                   },
                 })
               }
-              className="w-full px-2 py-1.5 rounded-lg border border-subtle bg-canvas text-xs text-primary focus:outline-none focus:ring-2 focus:ring-accent/40"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-subtle bg-canvas text-xs text-primary tabular-nums focus:outline-none focus:ring-2 focus:ring-accent/40"
             />
           </div>
         ))}
@@ -286,7 +288,10 @@ export function GoodThingCard({
           className="w-full px-3.5 py-2.5 rounded-xl border border-subtle bg-canvas text-sm text-primary placeholder:text-secondary/70 focus:outline-none focus:ring-2 focus:ring-accent/40 resize-none leading-relaxed"
         />
       </div>
-      <p className="text-[11px] text-secondary">Auto-saves as you type</p>
+      <div className="flex items-center justify-between text-[11px] text-secondary">
+        <span>Auto-saves as you type</span>
+        <span className="tabular-nums">{(log.goodThing ?? '').length} chars</span>
+      </div>
     </section>
   );
 }

@@ -210,22 +210,22 @@ export function TodayPage() {
 
           <QuoteBanner quote={quote} />
 
-          <div className="rounded-xl border border-subtle/60 bg-canvas/60 p-3.5 space-y-1.5 text-xs text-secondary">
-            <div className="flex justify-between">
+          <div className="rounded-xl border border-subtle/70 bg-canvas/70 p-4 space-y-2 text-xs text-secondary">
+            <div className="flex justify-between items-center">
               <span>Habits</span>
-              <span className="font-medium text-primary">
+              <span className="font-semibold text-primary tabular-nums">
                 {completedCount} / {activeHabits.length} done
               </span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between items-center">
               <span>Sleep</span>
-              <span className="font-medium text-primary">
+              <span className="font-semibold text-primary tabular-nums">
                 {log.sleepHours !== undefined ? `${log.sleepHours} hrs` : 'Not logged'}
               </span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between items-center">
               <span>Screen time</span>
-              <span className="font-medium text-primary">
+              <span className="font-semibold text-primary tabular-nums">
                 {Math.floor((log.screenTimeMinutes ?? 0) / 60)}h{' '}
                 {(log.screenTimeMinutes ?? 0) % 60}m
               </span>

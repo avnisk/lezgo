@@ -144,13 +144,16 @@ export function JournalBook({ pages }: JournalBookProps) {
           })}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+        <div className="flex items-center gap-2 shrink-0 ml-auto">
+          <span className="hidden lg:inline text-[11px] text-secondary mr-1 tabular-nums">
+            ← / → to flip
+          </span>
           <button
             type="button"
             onClick={goPrev}
             disabled={currentStart === 0}
             aria-label="Previous page"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-subtle bg-surface hover:bg-surface-hover text-xs font-medium text-primary disabled:opacity-40"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-subtle bg-surface hover:bg-surface-hover text-xs font-medium text-primary disabled:opacity-40 transition-colors"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Prev</span>
@@ -160,7 +163,7 @@ export function JournalBook({ pages }: JournalBookProps) {
             onClick={goNext}
             disabled={currentStart >= maxStartIndex}
             aria-label="Next page"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-subtle bg-surface hover:bg-surface-hover text-xs font-medium text-primary disabled:opacity-40"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-subtle bg-surface hover:bg-surface-hover text-xs font-medium text-primary disabled:opacity-40 transition-colors"
           >
             <span className="hidden sm:inline">Next</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -254,9 +257,9 @@ export function JournalBook({ pages }: JournalBookProps) {
 
               <div className="relative z-10 flex-1">{leftPage?.content}</div>
 
-              <div className="relative z-10 pt-4 mt-4 border-t border-subtle/40 flex items-center justify-between text-[11px] text-secondary">
-                <span>{leftPage?.label}</span>
-                <span>p. {leftPage?.pageNumber}</span>
+              <div className="relative z-10 pt-4 mt-4 border-t border-subtle/40 flex items-center justify-between text-[11px] text-secondary tabular-nums">
+                <span className="font-medium">{leftPage?.label}</span>
+                <span className="font-mono">p. {leftPage?.pageNumber}</span>
               </div>
             </div>
 
@@ -304,9 +307,9 @@ export function JournalBook({ pages }: JournalBookProps) {
                 </div>
 
                 {rightPage && (
-                  <div className="relative z-10 pt-4 mt-4 border-t border-subtle/40 flex items-center justify-between text-[11px] text-secondary">
-                    <span>{rightPage.label}</span>
-                    <span>p. {rightPage.pageNumber}</span>
+                  <div className="relative z-10 pt-4 mt-4 border-t border-subtle/40 flex items-center justify-between text-[11px] text-secondary tabular-nums">
+                    <span className="font-medium">{rightPage.label}</span>
+                    <span className="font-mono">p. {rightPage.pageNumber}</span>
                   </div>
                 )}
               </div>

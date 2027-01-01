@@ -83,8 +83,10 @@ export function HabitChecklist({
     >
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-primary">Today&apos;s Habits</h2>
-          <p className="text-xs text-secondary">
+          <h2 className="text-base font-semibold text-primary tracking-tight">
+            Today&apos;s Habits
+          </h2>
+          <p className="text-xs text-secondary tabular-nums">
             {completedCount} / {activeHabits.length} done
           </p>
         </div>
@@ -110,7 +112,7 @@ export function HabitChecklist({
             return (
               <li
                 key={habit.id}
-                className="flex items-center justify-between gap-3 p-3 rounded-xl border border-subtle bg-canvas/50 hover:bg-surface-hover transition-colors"
+                className="flex items-center justify-between gap-3 px-3.5 py-3 min-h-[48px] rounded-xl border border-subtle bg-canvas/70 hover:bg-surface-hover transition-colors"
               >
                 <button
                   type="button"
@@ -138,7 +140,7 @@ export function HabitChecklist({
 
                 <div className="flex items-center gap-2 shrink-0">
                   {streak > 0 && (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-warning bg-surface px-2 py-0.5 rounded-full border border-subtle">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-warning bg-surface px-2.5 py-0.5 rounded-full border border-subtle tabular-nums">
                       <Flame className="w-3 h-3" />
                       {streak}d
                     </span>
